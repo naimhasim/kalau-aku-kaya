@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -23,7 +24,7 @@ class LoginController extends BaseController
             return $this->error('Invalid credentials', Response::HTTP_UNAUTHORIZED);
         }
 
-        $token = $user->createToken('api-token')->plainTextToken;
+        $token = $user->createToken('api-token', ['*'], Carbon::now()->addMinutes(60))->plainTextToken;
 
         return $this->success([
             'token' => $token,

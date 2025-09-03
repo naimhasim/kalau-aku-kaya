@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Symfony\Component\HttpFoundation\Response;
 use App\Traits\ApiResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class BaseController extends Controller
 {
@@ -21,16 +22,8 @@ class BaseController extends Controller
     /**
      * Paginated response helper
      */
-    protected function paginated($paginator, $message = 'Success')
+    protected function paginated(LengthAwarePaginator $paginator, $message = 'Success')
     {
-        return $this->success([
-            'items' => $paginator->items(),
-            'meta' => [
-                'current_page' => $paginator->currentPage(),
-                'last_page' => $paginator->lastPage(),
-                'per_page' => $paginator->perPage(),
-                'total' => $paginator->total(),
-            ]
-        ], $message);
+        return $this->successRaw($paginator->toArray(), $message);
     }
 }

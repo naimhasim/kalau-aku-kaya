@@ -38,14 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], Response::HTTP_FORBIDDEN);
             }
             
-            // Handle non-existent routes
-            if ($e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
-                return response()->json([
-                    'message' => 'Route not found',
-                    'status' => Response::HTTP_NOT_FOUND,
-                ], Response::HTTP_NOT_FOUND);
-            }
-            
             $previous = $e->getPrevious();
             if ($previous instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
                 return response()->json([
@@ -63,10 +55,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if ($e instanceof \Illuminate\Validation\ValidationException) {
                 return response()->json([
-                    'message' => 'The given data was invalid.',
+                    'message' => 'Unprocessable Entity',
                     'status' => Response::HTTP_UNPROCESSABLE_ENTITY,
                     'errors' => $e->errors()
                 ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            
+            // Handle non-existent routes
+            if ($e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
+                return response()->json([
+                    'message' => 'Not found',
+                    'status' => Response::HTTP_NOT_FOUND,
+                ], Response::HTTP_NOT_FOUND);
             }
         });
     })->create();
