@@ -2,31 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Asset;
+use App\Models\Account;
 use App\Models\Holding;
 use Illuminate\Http\Request;
 use App\Http\Requests\Holdings\HoldingRequest;
 use App\Http\Requests\Holdings\BulkHoldingRequest;
-use App\Http\Resources\AssetHoldingResource;
+use App\Http\Resources\AccountHoldingResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
-class AssetHoldingController extends BaseController
+class AccountHoldingController extends BaseController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request, Asset $asset): JsonResponse
+    public function index(Request $request, Account $account): JsonResponse
     {
-        // Check if the asset belongs to the authenticated user
-        if ($asset->user_id !== $request->user()->id) {
-            return $this->error('No permission to access this asset.', 403);
+        // Check if the account belongs to the authenticated user
+        if ($account->user_id !== $request->user()->id) {
+            return $this->error('No permission to access this account.', 403);
         }
         
         $query = Holding::query()
-                    ->with(['asset', 'user'])
-                    ->whereHas('asset', function ($q) use ($asset) {
-                        $q->where('id', $asset->id);
+                    ->with(['account', 'user'])
+                    ->whereHas('account', function ($q) use ($account) {
+                        $q->where('id', $account->id);
                     });
 
         // Filter by month or year if provided as query parameters
@@ -45,33 +45,34 @@ class AssetHoldingController extends BaseController
                         ->orderBy('created_at', 'desc')
                         ->paginate($request->get('per_page', 15));
         
-        return $this->success(AssetHoldingResource::collection($holdings));
+        // return $this->success($holdings);
+        return $this->success(AccountHoldingResource::collection($holdings));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(HoldingRequest $request, Asset $asset): JsonResponse
+    public function store(HoldingRequest $request, Account $account): JsonResponse
     {        
-        // Check if the asset belongs to the authenticated user
-        if ($asset->user_id !== $request->user()->id) {
-            return $this->error('No permission to access this asset.', 403);
+        // Check if the account belongs to the authenticated user
+        if ($account->user_id !== $request->user()->id) {
+            return $this->error('No permission to access this account.', 403);
         }
 
         // Check if holding already exists
-        $existingHolding = Holding::where('asset_id', $asset->id)
+        $existingHolding = Holding::where('account_id', $account->id)
             ->where('year', $request->year)
             ->where('month', $request->month)
             ->where('user_id', $request->user()->id)
             ->first();
             
         if ($existingHolding) {
-            return $this->error('Record already exists for this timeframe.', 409, new AssetHoldingResource($existingHolding));
+            return $this->error('Record already exists for this timeframe.', 409, new AccountHoldingResource($existingHolding));
         }
         
         // Create new holding
         $holding = Holding::create([
-            'asset_id' => $asset->id,
+            'account_id' => $account->id,
             'amount' => $request->amount,
             'month' => $request->month,
             'year' => $request->year,
@@ -86,13 +87,13 @@ class AssetHoldingController extends BaseController
     }
 
     /**
-     * Store multiple holdings for an asset.
+     * Store multiple holdings for an account.
      */
-    public function bulkStore(BulkHoldingRequest $request, Asset $asset): JsonResponse
+    public function bulkStore(BulkHoldingRequest $request, Account $account): JsonResponse
     {
-        // Check if the asset belongs to the authenticated user
-        if ($asset->user_id !== $request->user()->id) {
-            return $this->error('No permission to access this asset.', 403);
+        // Check if the account belongs to the authenticated user
+        if ($account->user_id !== $request->user()->id) {
+            return $this->error('No permission to access this account.', 403);
         }
 
         $userId = $request->user()->id;
@@ -105,7 +106,7 @@ class AssetHoldingController extends BaseController
         try {
             foreach ($request->all() as $index => $holdingData) {
                 // Check if holding already exists for this specific month/year
-                $existingHolding = Holding::where('asset_id', $asset->id)
+                $existingHolding = Holding::where('account_id', $account->id)
                     ->where('year', $holdingData['year'])
                     ->where('month', $holdingData['month'])
                     ->where('user_id', $userId)
@@ -126,7 +127,7 @@ class AssetHoldingController extends BaseController
                 try {
                     // Create new holding
                     $holding = Holding::create([
-                        'asset_id' => $asset->id,
+                        'account_id' => $account->id,
                         'amount' => $holdingData['amount'],
                         'month' => $holdingData['month'],
                         'year' => $holdingData['year'],

@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class AssetHoldingResource extends JsonResource
+class AccountHoldingResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -16,14 +16,12 @@ class AssetHoldingResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'asset_name' => $this->asset->name,
             'amount' => $this->amount,
-            // 'asset_id' => $this->asset_id,
             'month' => $this->month,
             'year' => $this->year,
-            // 'created_at' => $this->created_at->toDateTimeString(),
-
-            // Optionally include related asset details
+            'account_id' => $this->account_id,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

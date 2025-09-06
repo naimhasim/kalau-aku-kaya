@@ -35,14 +35,12 @@ class AssetRequest extends FormRequest
             return [
                 'name' => 'required|' . $baseRules['name'],
                 'type' => array_merge(['required'], $baseRules['type']),
-                'amount' => 'required|' . $baseRules['amount'],
             ];
         } elseif ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
             // For updating assets (update method) - all fields optional
             return [
                 'name' => 'sometimes|' . $baseRules['name'],
                 'type' => array_merge(['sometimes'], $baseRules['type']),
-                'amount' => 'sometimes|' . $baseRules['amount'],
             ];
         }
 
@@ -60,10 +58,6 @@ class AssetRequest extends FormRequest
             'type.required' => 'The asset type is required.',
             'type.string' => 'The asset type must be a string.',
             'type.Illuminate\\Validation\\Rules\\Enum' => 'Asset type is not recognized. Ensure it is a valid option.',
-            
-            'amount.required' => 'The asset amount is required.',
-            'amount.numeric' => 'The asset amount must be a number.',
-            'amount.min' => 'The asset amount must be at least 0.',
         ];
     }
 }

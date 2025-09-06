@@ -11,12 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('assets', function (Blueprint $table) {
+        Schema::create('distributions', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('type');
-            $table->decimal('amount', 15, 2)->default(0)->notNull();
-            $table->foreignId('user_id')->constrained('users');
+            $table->string('type'); // income, bonus
+            $table->decimal('rate', 5, 2);
+            $table->date('distribution_date');
+            $table->date('financial_end_date');
+            $table->foreignId('asset_id')->constrained('assets');
             $table->timestamps();
         });
     }
@@ -26,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('assets');
+        Schema::dropIfExists('distributions');
     }
 };

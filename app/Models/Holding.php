@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Holding extends Model
 {
     protected $fillable = [
-        'asset_id',
+        'account_id',
         'amount',
         'month',
         'year',
@@ -21,9 +21,9 @@ class Holding extends Model
         'year' => 'integer',
     ];
 
-    public function asset(): BelongsTo
+    public function account(): BelongsTo
     {
-        return $this->belongsTo(Asset::class);
+        return $this->belongsTo(Account::class);
     }
 
     public function user(): BelongsTo

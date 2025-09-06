@@ -3,8 +3,11 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HoldingController;
-use App\Http\Controllers\AssetHoldingController;
+use App\Http\Controllers\AccountHoldingController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetDistributionController;
+use App\Http\Controllers\DistributionController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 
@@ -24,10 +27,15 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('holdings', HoldingController::class)->only(['index','show']);
+    Route::apiResource('distributions', DistributionController::class)->only(['index','show']);    
     
     // Bulk holdings creation route (must be before apiResource)
-    Route::post('assets/{asset}/holdings/bulk', [AssetHoldingController::class, 'bulkStore']);
+    Route::post('accounts/{account}/holdings/bulk', [AccountHoldingController::class, 'bulkStore']);
     
-    Route::apiResource('assets.holdings', AssetHoldingController::class);
+    Route::apiResource('accounts', AccountController::class);
+    Route::apiResource('accounts.holdings', AccountHoldingController::class);
+
     Route::apiResource('assets', AssetController::class);
+    Route::apiResource('assets.distributions', AssetDistributionController::class);
+
 });

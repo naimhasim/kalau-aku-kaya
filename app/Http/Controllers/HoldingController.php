@@ -13,7 +13,7 @@ class HoldingController extends BaseController
     public function index(Request $request)
     {
         $data = Holding::query()
-                ->with(['asset', 'user'])
+                ->with(['account', 'user'])
                 ->where('user_id', auth()->id())
                 ->paginate($request->get('per_page', 15));
         
@@ -26,7 +26,7 @@ class HoldingController extends BaseController
     public function show(string $id)
     {
         $data = Holding::query()
-                ->with(['asset', 'user'])
+                ->with(['account', 'user'])
                 ->where('user_id', auth()->id())
                 ->findOrFail($id);
 

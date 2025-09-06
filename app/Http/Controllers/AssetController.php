@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AssetRequest;
 use App\Models\Asset;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AssetController extends BaseController
@@ -12,9 +11,9 @@ class AssetController extends BaseController
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index()
     {
-        $assets = Asset::where('user_id', auth()->id())->get();
+        $assets = Asset::all();
         return $this->success($assets);
     }
 
@@ -25,20 +24,20 @@ class AssetController extends BaseController
     {
         $asset = Asset::create([
             'name' => $request->input('name'),
+            'symbol' => $request->input('symbol'),
             'type' => $request->input('type'),
-            'amount' => $request->input('amount') ?? 0,
-            'user_id' => auth()->id(),
+            'currency' => $request->input('currency') ?? 'MYR',
         ]);
-        
-        return $this->success($asset);
+
+        return $this->success($asset, 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id): JsonResponse
+    public function show(string $id)
     {
-        $asset = Asset::where('user_id', auth()->id())->find($id);
+        $asset = Asset::findOrFail($id);
         return $this->success($asset);
     }
 
@@ -47,21 +46,8 @@ class AssetController extends BaseController
      */
     public function update(AssetRequest $request, string $id)
     {
-        $asset = Asset::where('user_id', auth()->id())->find($id);
-        if (!$asset) {
-            return $this->error('Asset not found', 404);
-        }
-
-        // Get only the fields that exist in the request
-        $data = $request->only(
-            array_filter(
-                ['name', 'type', 'amount'],
-                fn($field) => $request->filled($field) // only include if field exists AND not null/empty
-            )
-        );
-        
-        $asset->update($data);
-
+        $asset = Asset::findOrFail($id);
+        $asset->update($request->only(['name', 'type']));
         return $this->success($asset);
     }
 
